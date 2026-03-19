@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Love Mini Card</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    :root {
+      --bg-soft: #fff7fb;
+      --bg-strong: #ffd6e8;
+      --pink: #ff5ba6;
+      --pink-dark: #ec2f86;
+      --ink: #1f1830;
+      --brown: #d89d7b;
+      --brown-dark: #9a6548;
+      --cream: #fff2d4;
+      --white: #ffffff;
+      --ear-dark: #5d352f;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Poppins", "Segoe UI", Tahoma, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 30% 10%, #ffffff 0%, var(--bg-soft) 50%, var(--bg-strong) 100%);
+      overflow: hidden;
+    }
+
+    .scene {
+      width: min(92vw, 680px);
+      min-height: min(92vh, 760px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .visual-wrap {
+      position: relative;
+      width: 100%;
+      min-height: clamp(190px, 38vw, 270px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-bottom: clamp(18px, 4vw, 34px);
+    }
+
+    .scene-gif {
+      width: clamp(220px, 58vw, 360px);
+      max-height: clamp(180px, 36vw, 260px);
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+      display: none;
+      animation: floaty 2.4s ease-in-out infinite;
+    }
+
+    .result-visual .scene-gif {
+      width: clamp(240px, 62vw, 390px);
+    }
+
+    .fallback-visual {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(12px, 3vw, 30px);
+      width: 100%;
+    }
+
+    .visual-wrap.gif-mode .scene-gif {
+      display: block;
+    }
+
+    .visual-wrap.gif-mode .fallback-visual {
+      display: none;
+    }
+
+    .character {
+      position: relative;
+      width: clamp(126px, 27vw, 190px);
+      height: clamp(160px, 32vw, 220px);
+      animation: floaty 2.4s ease-in-out infinite;
+    }
+
+    .character-gif {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+      z-index: 20;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .character.gif-mode > :not(.character-gif) {
+      display: none;
+    }
+
+    .character.gif-mode .character-gif {
+      display: block;
+    }
+
+    .character.female {
+      animation-delay: 0.3s;
+    }
+
+    .head {
+      position: absolute;
+      left: 50%;
+      top: 8%;
+      transform: translateX(-50%);
+      width: 76%;
+      height: 52%;
+      border-radius: 999px;
+      z-index: 4;
+    }
+
+    .male .head {
+      background: var(--brown);
+    }
+
+    .female .head {
+      background: var(--white);
+    }
+
+    .ear {
+      position: absolute;
+      width: 20%;
+      height: 18%;
+      border-radius: 999px;
+      top: 2%;
+      background: var(--ear-dark);
+      z-index: 3;
+    }
+
+    .ear.left {
+      left: 18%;
+    }
+
+    .ear.right {
+      right: 18%;
+    }
+
+    .body {
+      position: absolute;
+      width: 68%;
+      height: 58%;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      border-radius: 44% 44% 18% 18%;
+      z-index: 2;
+    }
+
+    .male .body {
+      background: #ce8e6a;
+    }
+
+    .female .body {
+      background: #f7f7f7;
+      border: 2px solid #efe7ef;
+    }
+
+    .eye {
+      position: absolute;
+      top: 47%;
+      width: 8%;
+      height: 8%;
+      border-radius: 999px;
+      background: #44241d;
+      z-index: 5;
+    }
+
+    .eye.left {
+      left: 36%;
+    }
+
+    .eye.right {
+      right: 36%;
+    }
+
+    .mouth {
+      position: absolute;
+      left: 50%;
+      top: 60%;
+      width: 15%;
+      height: 8%;
+      border-bottom: 3px solid #5f3228;
+      border-radius: 0 0 40px 40px;
+      transform: translateX(-50%);
+      z-index: 5;
+    }
+
+    .blush {
+      position: absolute;
+      width: 18%;
+      height: 12%;
+      background: #ffc09f;
+      border-radius: 999px;
+      top: 56%;
+      opacity: 0.82;
+      z-index: 4;
+      animation: blushPulse 1.8s ease-in-out infinite;
+    }
+
+    .blush.left {
+      left: 18%;
+    }
+
+    .blush.right {
+      right: 18%;
+    }
+
+    .paw {
+      position: absolute;
+      bottom: 15%;
+      width: 22%;
+      height: 14%;
+      border-radius: 999px;
+      z-index: 3;
+    }
+
+    .male .paw,
+    .male .arm {
+      background: #c78663;
+    }
+
+    .female .paw,
+    .female .arm {
+      background: #f3f3f3;
+      border: 1px solid #ece3ec;
+    }
+
+    .paw.left {
+      left: 22%;
+      transform: rotate(8deg);
+    }
+
+    .paw.right {
+      right: 22%;
+      transform: rotate(-8deg);
+    }
+
+    .arm {
+      position: absolute;
+      right: 7%;
+      top: 56%;
+      width: 25%;
+      height: 10%;
+      border-radius: 999px;
+      transform: rotate(-18deg);
+      z-index: 6;
+    }
+
+    .phone {
+      position: absolute;
+      left: 44%;
+      bottom: 22%;
+      width: 16%;
+      height: 17%;
+      border-radius: 8px;
+      background: #92cdf6;
+      border: 2px solid #67a7d4;
+      transform: rotate(-4deg);
+      z-index: 6;
+    }
+
+    .phone::after {
+      content: "";
+      position: absolute;
+      width: 20%;
+      height: 20%;
+      border-radius: 999px;
+      background: #5f98c5;
+      left: 40%;
+      bottom: 10%;
+    }
+
+    .flower {
+      position: absolute;
+      right: 7%;
+      top: 55%;
+      width: 10%;
+      height: 10%;
+      border-radius: 999px;
+      background: #ff9ac5;
+      z-index: 7;
+      box-shadow: -7px 0 0 #ffbad8, 7px 0 0 #ffbad8, 0 -7px 0 #ffbad8, 0 7px 0 #ffbad8;
+    }
+
+    .question {
+      font-size: clamp(34px, 7vw, 62px);
+      line-height: 1.02;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .button-zone {
+      position: relative;
+      width: min(95%, 420px);
+      height: clamp(120px, 22vh, 160px);
+      margin-top: clamp(16px, 4vw, 30px);
+    }
+
+    .love-btn {
+      position: absolute;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 30px;
+      font-weight: 700;
+      font-size: clamp(16px, 3.1vw, 20px);
+      color: #fff;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      box-shadow: 0 10px 22px rgba(255, 93, 158, 0.35);
+      transition: transform 0.24s ease, box-shadow 0.24s ease, left 0.18s ease, top 0.18s ease;
+    }
+
+    .love-btn:active {
+      transform: scale(0.96);
+    }
+
+    .yes-btn {
+      background: linear-gradient(145deg, #ff77b8, var(--pink-dark));
+      left: 50%;
+      bottom: 8px;
+      transform: translateX(-50%);
+    }
+
+    .yes-btn:hover {
+      transform: translateX(-50%) scale(1.06);
+      box-shadow: 0 12px 28px rgba(236, 47, 134, 0.45);
+    }
+
+    .no-btn {
+      background: linear-gradient(145deg, #ff98c9, #ff5ba6);
+      left: 64%;
+      top: 12px;
+      min-width: 94px;
+      z-index: 9;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .loader-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .loader-shell {
+      width: clamp(110px, 22vw, 148px);
+      height: clamp(110px, 22vw, 148px);
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .loader-fallback {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .loading-gif {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .loader-shell.gif-mode .loading-gif {
+      display: block;
+    }
+
+    .loader-shell.gif-mode .loader-fallback {
+      display: none;
+    }
+
+    .loader-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      border: 11px solid #ffd5e8;
+      border-top-color: var(--pink-dark);
+      border-right-color: #ff8ec4;
+      animation: spin 0.9s linear infinite;
+    }
+
+    .loader-ring::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+    }
+
+    .heart-core {
+      width: 44%;
+      height: 40%;
+      position: relative;
+      transform: rotate(-45deg);
+      z-index: 2;
+      background: linear-gradient(145deg, #ff7abb, #ff3d93);
+      animation: beat 0.85s ease-in-out infinite;
+    }
+
+    .heart-core::before,
+    .heart-core::after {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: inherit;
+    }
+
+    .heart-core::before {
+      top: -50%;
+      left: 0;
+    }
+
+    .heart-core::after {
+      left: 50%;
+      top: 0;
+    }
+
+    .loading-text {
+      font-size: clamp(20px, 4vw, 30px);
+      font-weight: 700;
+      color: #c42372;
+    }
+
+    .kiss-characters {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 20px;
+    }
+
+    .kiss-left,
+    .kiss-right {
+      animation: kiss 1s ease-in-out infinite;
+    }
+
+    .kiss-right {
+      animation-delay: 0.5s;
+      margin-left: -24px;
+    }
+
+    .kiss-mark {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      width: 16px;
+      height: 10px;
+      border-bottom: 4px solid #ff5ba6;
+      border-radius: 0 0 99px 99px;
+      transform: translate(-50%, -50%);
+      animation: appear 0.8s ease-out infinite alternate;
+      z-index: 30;
+    }
+
+    .final-text {
+      font-size: clamp(36px, 7.8vw, 64px);
+      line-height: 1;
+      margin: 0;
+      font-weight: 800;
+      color: #ec2f86;
+      text-shadow: 0 4px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .heart-float {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      transform: rotate(-45deg);
+      background: rgba(255, 91, 166, 0.8);
+      animation: up 2.4s linear infinite;
+      border-radius: 2px;
+      z-index: 1;
+    }
+
+    .heart-float::before,
+    .heart-float::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: inherit;
+    }
+
+    .heart-float::before {
+      top: -7px;
+      left: 0;
+    }
+
+    .heart-float::after {
+      top: 0;
+      left: 7px;
+    }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes blushPulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes beat {
+      0%, 100% { transform: rotate(-45deg) scale(1); }
+      50% { transform: rotate(-45deg) scale(1.13); }
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes kiss {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(8px); }
+    }
+
+    @keyframes appear {
+      from { opacity: 0.2; transform: translate(-50%, -50%) scale(0.8); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+    }
+
+    @keyframes up {
+      from { transform: translateY(20px) rotate(-45deg); opacity: 0; }
+      20% { opacity: 0.9; }
+      to { transform: translateY(-120px) rotate(-45deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="min-h-screen w-full flex items-center justify-center p-3 sm:p-5">
+    <section id="questionScene" class="scene">
+      <div id="questionVisual" class="visual-wrap">
+        <img id="questionGif" class="scene-gif" src="" alt="Question scene GIF" />
+        <div class="fallback-visual">
+          <div class="character male">
+            <div class="ear left"></div>
+            <div class="ear right"></div>
+            <div class="head"></div>
+            <div class="blush left"></div>
+            <div class="blush right"></div>
+            <div class="eye left"></div>
+            <div class="eye right"></div>
+            <div class="mouth"></div>
+            <div class="body"></div>
+            <div class="paw left"></div>
+            <div class="paw right"></div>
+            <div class="arm"></div>
+            <div class="phone"></div>
+          </div>
+
+          <div class="character female">
+            <div class="ear left"></div>
+            <div class="ear right"></div>
+            <div class="head"></div>
+            <div class="blush left"></div>
+            <div class="blush right"></div>
+            <div class="eye left"></div>
+            <div class="eye right"></div>
+            <div class="mouth"></div>
+            <div class="body"></div>
+            <div class="paw left"></div>
+            <div class="paw right"></div>
+            <div class="arm"></div>
+            <div class="flower"></div>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="question">Ты любишь меня?</h1>
+
+      <div id="buttonZone" class="button-zone">
+        <button id="yesBtn" class="love-btn yes-btn" type="button">ДА</button>
+        <button id="noBtn" class="love-btn no-btn" type="button">НЕТ</button>
+      </div>
+
+      <p class="text-sm sm:text-base mt-1 text-pink-600 font-medium"></p>
+    </section>
+
+    <section id="loadingScene" class="scene hidden" aria-live="polite">
+      <div class="loader-wrap">
+        <div id="loadingVisual" class="loader-shell" role="status" aria-label="Loading love">
+          <img id="loadingGif" class="loading-gif" src="" alt="Loading GIF" />
+          <div class="loader-fallback">
+            <div class="loader-ring"></div>
+            <div class="heart-core"></div>
+          </div>
+        </div>
+        <p class="loading-text">Загрузка любви...</p>
+      </div>
+    </section>
+
+    <section id="resultScene" class="scene hidden">
+      <span class="heart-float" style="left: 20%; bottom: 28%; animation-delay: 0s;"></span>
+      <span class="heart-float" style="left: 77%; bottom: 22%; animation-delay: 0.4s;"></span>
+      <span class="heart-float" style="left: 35%; bottom: 20%; animation-delay: 0.9s;"></span>
+
+      <div id="resultVisual" class="visual-wrap result-visual">
+        <img id="resultGif" class="scene-gif" src="" alt="Result scene GIF" />
+        <div class="fallback-visual kiss-characters">
+          <div class="character male kiss-left">
+            <div class="ear left"></div>
+            <div class="ear right"></div>
+            <div class="head"></div>
+            <div class="blush left"></div>
+            <div class="blush right"></div>
+            <div class="eye left"></div>
+            <div class="eye right"></div>
+            <div class="mouth"></div>
+            <div class="body"></div>
+            <div class="paw left"></div>
+            <div class="paw right"></div>
+          </div>
+          <div class="character female kiss-right">
+            <div class="ear left"></div>
+            <div class="ear right"></div>
+            <div class="head"></div>
+            <div class="blush left"></div>
+            <div class="blush right"></div>
+            <div class="eye left"></div>
+            <div class="eye right"></div>
+            <div class="mouth"></div>
+            <div class="body"></div>
+            <div class="paw left"></div>
+            <div class="paw right"></div>
+            <div class="flower"></div>
+          </div>
+          <div class="kiss-mark"></div>
+        </div>
+      </div>
+
+      <h2 class="final-text">Я знал это!! А ты говорила расстались ахах</h2>
+    </section>
+  </main>
+
+  <script>
+    // Put your 3 GIF URLs or local paths here.
+    const GIF_CONFIG = {
+      questionGif: "dance-kiss-video.gif",
+      loadingGif: "060c69004c56623068e0b677e41765fb.gif",
+      resultGif: "tkthao219-bubududu.gif"
+    };
+
+    const questionScene = document.getElementById("questionScene");
+    const loadingScene = document.getElementById("loadingScene");
+    const resultScene = document.getElementById("resultScene");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const buttonZone = document.getElementById("buttonZone");
+
+    function applySceneGifs() {
+      const gifTargets = [
+        {
+          wrapperId: "questionVisual",
+          imageId: "questionGif",
+          src: GIF_CONFIG.questionGif,
+          alt: "Custom first scene GIF"
+        },
+        {
+          wrapperId: "loadingVisual",
+          imageId: "loadingGif",
+          src: GIF_CONFIG.loadingGif,
+          alt: "Custom loading GIF"
+        },
+        {
+          wrapperId: "resultVisual",
+          imageId: "resultGif",
+          src: GIF_CONFIG.resultGif,
+          alt: "Custom final scene GIF"
+        }
+      ];
+
+      gifTargets.forEach((item) => {
+        const wrapper = document.getElementById(item.wrapperId);
+        const image = document.getElementById(item.imageId);
+        const source = (item.src || "").trim();
+
+        if (!wrapper || !image || !source) {
+          return;
+        }
+
+        image.src = source;
+        image.alt = item.alt;
+        wrapper.classList.add("gif-mode");
+      });
+    }
+
+    const noPos = { x: 0, y: 0 };
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function applyNoPosition() {
+      noBtn.style.left = `${noPos.x}px`;
+      noBtn.style.top = `${noPos.y}px`;
+    }
+
+    function randomPosition(pointerX, pointerY) {
+      const zoneRect = buttonZone.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+      const maxX = zoneRect.width - btnRect.width;
+      const maxY = zoneRect.height - btnRect.height;
+
+      let bestX = Math.random() * maxX;
+      let bestY = Math.random() * maxY;
+      let bestDistance = -1;
+
+      for (let i = 0; i < 12; i += 1) {
+        const x = Math.random() * maxX;
+        const y = Math.random() * maxY;
+
+        if (pointerX == null || pointerY == null) {
+          bestX = x;
+          bestY = y;
+          continue;
+        }
+
+        const dx = x + btnRect.width / 2 - pointerX;
+        const dy = y + btnRect.height / 2 - pointerY;
+        const distance = dx * dx + dy * dy;
+
+        if (distance > bestDistance) {
+          bestDistance = distance;
+          bestX = x;
+          bestY = y;
+        }
+      }
+
+      noPos.x = clamp(bestX, 0, maxX);
+      noPos.y = clamp(bestY, 0, maxY);
+      applyNoPosition();
+    }
+
+    function dodgeNo(event) {
+      const zoneRect = buttonZone.getBoundingClientRect();
+      let pointerX = null;
+      let pointerY = null;
+
+      if (event && "touches" in event && event.touches.length > 0) {
+        pointerX = event.touches[0].clientX - zoneRect.left;
+        pointerY = event.touches[0].clientY - zoneRect.top;
+      } else if (event && typeof event.clientX === "number") {
+        pointerX = event.clientX - zoneRect.left;
+        pointerY = event.clientY - zoneRect.top;
+      }
+
+      randomPosition(pointerX, pointerY);
+    }
+
+    function setupNoButton() {
+      const zoneRect = buttonZone.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+      noPos.x = clamp(zoneRect.width * 0.64, 0, zoneRect.width - btnRect.width);
+      noPos.y = clamp(12, 0, zoneRect.height - btnRect.height);
+      applyNoPosition();
+    }
+
+    applySceneGifs();
+    setupNoButton();
+
+    buttonZone.addEventListener("mousemove", (event) => {
+      const btnRect = noBtn.getBoundingClientRect();
+      const threshold = 85;
+      const dx = event.clientX - (btnRect.left + btnRect.width / 2);
+      const dy = event.clientY - (btnRect.top + btnRect.height / 2);
+
+      if (Math.hypot(dx, dy) < threshold) {
+        dodgeNo(event);
+      }
+    });
+
+    noBtn.addEventListener("mouseenter", dodgeNo);
+    noBtn.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      dodgeNo(event);
+    });
+
+    noBtn.addEventListener("touchstart", (event) => {
+      event.preventDefault();
+      dodgeNo(event);
+    }, { passive: false });
+
+    noBtn.addEventListener("click", (event) => {
+      event.preventDefault();
+      dodgeNo(event);
+    });
+
+    yesBtn.addEventListener("click", () => {
+      questionScene.classList.add("hidden");
+      loadingScene.classList.remove("hidden");
+
+      setTimeout(() => {
+        loadingScene.classList.add("hidden");
+        resultScene.classList.remove("hidden");
+      }, 2500);
+    });
+
+    window.addEventListener("resize", setupNoButton);
+  </script>
+</body>
+</html>
